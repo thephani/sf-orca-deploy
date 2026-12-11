@@ -1,0 +1,101 @@
+{
+  "manifestVersion": 2,
+  "id": "sf-deploy",
+  "name": "Salesforce Deploy",
+  "version": "0.1.0",
+  "description": "Switch Salesforce target orgs per Orca worktree, inherit .sf/config.json automatically, and 1-click deploy or dry-run changed metadata files.",
+  "author": {
+    "name": "thephani",
+    "url": "https://github.com/thephani"
+  },
+  "repository": "https://github.com/thephani/sf-orca-deploy",
+  "homepage": "https://github.com/thephani/sf-orca-deploy",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.jpg",
+    "alt": "Salesforce Deploy plugin cover showing Soft Lavender cloud upload emblem and Orca sidebar org switcher"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-light.png",
+      "alt": "Salesforce Deploy sidebar showing target org picker, success status banner, selected metadata file, deployment log, and sticky footer",
+      "caption": "Compact sidebar with target org badge, status banner, checkbox selection, and sticky deploy actions",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.253"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "sf-deploy",
+        "title": "Salesforce Deploy",
+        "icon": "cloud",
+        "entry": "src/panel.html",
+        "ui": "html"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "sf-org",
+        "text": "SF: —",
+        "icon": "cloud",
+        "tooltip": "Active Salesforce target org for this Orca workspace (click to refresh)",
+        "command": "sf-deploy.refresh"
+      }
+    ],
+    "commands": [
+      {
+        "id": "sf-deploy.refresh",
+        "title": "Salesforce: Refresh Workspace & Orgs"
+      },
+      {
+        "id": "sf-deploy.deployChanged",
+        "title": "Salesforce: Deploy Changed Files"
+      },
+      {
+        "id": "sf-deploy.dryRunChanged",
+        "title": "Salesforce: Dry-Run Changed Files"
+      }
+    ],
+    "events": [
+      { "on": "workspace.changed" },
+      { "on": "workspace.created" }
+    ],
+    "settings": [
+      {
+        "key": "autoInheritOrg",
+        "title": "Auto-inherit target org on new worktrees",
+        "description": "Copy .sf/config.json from the parent git repository whenever Orca creates a new Salesforce worktree.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "requireProdConfirm",
+        "title": "Require confirmation for non-sandbox orgs",
+        "description": "Ask for explicit confirmation before running a real deploy to a non-sandbox, non-scratch org.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "sfExecutable",
+        "title": "Salesforce CLI executable",
+        "description": "Command or absolute path for the Salesforce CLI (default: sf).",
+        "type": "string",
+        "default": "sf"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "storage:own" },
+    { "kind": "settings:own" },
+    { "kind": "notifications:show" }
+  ]
+}
